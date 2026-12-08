@@ -17,8 +17,7 @@ Landing Page: [`https://axt-studio.github.io/presen-it/`](https://axt-studio.git
 > - Codex: GPT-6.1 Sol
 > - Claude Code: Claude Opus 5.5
 > - Cursor: Grok 4.7, Composer 2.5
-
-GPT-6.1 Sol (Codex)・Claude Opus 5.5 (Claude Code)です。
+> - Antigravity: Gemini 4 Neon, Gemini 4 Hydrogen
 
 ## License
 
