@@ -421,12 +421,14 @@ export function buildThemeCss(config: ThemeBuildConfig): string {
     font-size: inherit;
 }
 
-.presenit-column code {
+.presenit-column code,
+.presenit-slide-header code {
     font-family: var(--presenit-font-mono);
     font-size: 0.88em;
 }
 
-.presenit-column :not(pre) > code {
+.presenit-column :not(pre) > code,
+.presenit-slide-header :not(pre) > code {
     padding: 0.12em 0.38em;
     background: var(--presenit-code-bg);
     border: 1px solid var(--presenit-border);
@@ -468,7 +470,8 @@ export function buildThemeCss(config: ThemeBuildConfig): string {
     color: var(--presenit-text);
 }
 
-.presenit-column a {
+.presenit-column a,
+.presenit-slide-header a {
     color: var(--presenit-accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -476,7 +479,8 @@ export function buildThemeCss(config: ThemeBuildConfig): string {
     font-weight: 500;
 }
 
-.presenit-column a:hover {
+.presenit-column a:hover,
+.presenit-slide-header a:hover {
     color: var(--presenit-accent-hover);
 }
 
@@ -502,11 +506,14 @@ export function buildThemeCss(config: ThemeBuildConfig): string {
 }
 
 .presenit-column strong,
-.presenit-column b {
+.presenit-column b,
+.presenit-slide-header strong,
+.presenit-slide-header b {
     font-weight: 700;
     color: var(--presenit-text);
 }
 
+.presenit-slide-header em,
 .presenit-column em {
     font-style: italic;
 }
