@@ -82,6 +82,20 @@ fontFamily:
         expect(result.css).toContain("family=Ubuntu+Mono");
     });
 
+    it("applies inline-element styles (code, a, strong, b, em) inside slide headers", async () => {
+        const result = await renderDeckAsync(parseSlideMarkdown("## `worker.terminate()`を使う\n"));
+        expect(result.slides[0]!.html).toContain(
+            '<header class="presenit-slide-header"><h2><code>worker.terminate()</code>を使う</h2></header>',
+        );
+        expect(result.css).toContain(".presenit-slide-header code");
+        expect(result.css).toContain(".presenit-slide-header :not(pre) > code");
+        expect(result.css).toContain(".presenit-slide-header a");
+        expect(result.css).toContain(".presenit-slide-header a:hover");
+        expect(result.css).toContain(".presenit-slide-header strong");
+        expect(result.css).toContain(".presenit-slide-header b");
+        expect(result.css).toContain(".presenit-slide-header em");
+    });
+
     it("renders read-only GFM task lists with task-list styles", async () => {
         const result = await renderDeckAsync(
             parseSlideMarkdown(`- [ ] open
