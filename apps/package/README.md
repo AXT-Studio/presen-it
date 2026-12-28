@@ -1,34 +1,58 @@
-# @ayaexptech/presen-it
+# AyaExpTech Presen'it!
 
 [![JSR](https://jsr.io/badges/@ayaexptech/presen-it?label=Latest%20version)](https://jsr.io/@ayaexptech/presen-it)
 
-**AyaExpTech Presen'it!**（`@ayaexptech/presen-it`）は、Markdownファイルからプレゼンテーション用スライドデッキを作成するViteプラグインです。HTMLコメント形式のディレクティブでスライドを記述し、ライブプレビュー、同期対応の発表者ビュー、ブラウザの印刷機能によるPDF出力、ChromeやPuppeteer不要での1200×630 OGPカード生成を行えます。
+―― _Just write Markdown. Your slides are ready._
 
-- **設定ゼロでの自動検出**: 条件に一致するMarkdownファイルが自動的に個別のスライドルートになります。
-- **豊富な技術コンテンツ表現**: Shikiによるシンタックスハイライト、KaTeX数式、列整列付きGFMテーブル、GitHubアラート、公式Mermaid v13（`dagre`/`elk`レイアウト+`$$math$$`）。
-- **ビューアーと発表者ビュー**: キーボード操作を重視したツールバー、スライド一覧グリッド、レーザーポインター、ブラックアウト、スピーカーノート、経過タイマー、タブ間同期に対応。
-- **Chrome不要のOGPカード**: ビルド時に`takumi-js`を使って専用の1200×630 PNGカードを生成します。
+Markdownから簡単に整ったプレゼンスライドを作ることができるViteプラグインです。
 
-Webサイト: [`https://axt-studio.github.io/presen-it/`](https://axt-studio.github.io/presen-it/)
+- Markdownに(HTMLコメント形式の)Directiveを少し加えるだけで、改ページ・段組み・段階表示をすることができます
+- ライブプレビュー、複数デッキの静的ビルド、発表者ビュー、ブラウザ印刷によるPDF保存に対応しています
 
-## 動作要件
+Landing Page: [`https://axt-studio.github.io/presen-it/`](https://axt-studio.github.io/presen-it/)
 
-- Node.js`>=22.18.0`
-- Vite`^8.0.0`
+> [!CAUTION]
+> このツールは、そのほとんどがAIによって実装された、いわゆるVibe-Codingプロダクトです。  
+> AIへの指示を行った私(綾坂こと)自身が使用しているためある程度品質については保証しますが、コードベースのほとんどをAIエージェントに委任しているプロダクトであることには留意してください。  
+> なお、使用ツール・モデルは以下のとおりです。
+>
+> - Antigravity: Gemini Neon, Gemini Helium
 
-## クイックスタート（Vite+）
+## License
 
-1. JSRからパッケージをインストールします。
+copyright (c) 2026- Ayasaka-Koto(AyaExpTech).  
+Released under the [MIT License](LICENSE).
+
+## Quick Start
+
+Vite+をお使いの方は、[`vp create`](https://viteplus.dev/guide/create#template-sources)コマンドを用いてスターターテンプレート([`AXT-AyaKoto/axt-presen-it-template`](https://github.com/AXT-AyaKoto/axt-presen-it-template))を展開できます。
 
 ```sh
-vp add -D jsr:@ayaexptech/presen-it
+vp create github:AXT-AyaKoto/axt-presen-it-template
 ```
 
-> **pnpmやnpmを使う場合**: `pnpm add -D jsr:@ayaexptech/presen-it`や`npx jsr add -D @ayaexptech/presen-it`でもインストールできます。
+また、[`AXT-AyaKoto/agent-skills`](https://github.com/AXT-AyaKoto/agent-skills)にAgent Skills `create-slides-using-presen-it`が用意されています。  
+必要に応じてどうぞ。
 
-2. `vite.config.ts`にプラグインを登録します。
+```sh
+npx skills add AXT-AyaKoto/agent-skills --skill create-slides-using-presen-it
+```
+
+## 使い方
+
+### インストール・セットアップ
+
+Node.js `>=22.18.0`・Vite `^8.0.0`導入済みのプロジェクトに、`@ayaexptech/presen-it`を追加します。
+
+```sh
+pnpm add -D jsr:@ayaexptech/presen-it  # pnpmを使う場合
+vp add -D jsr:@ayaexptech/presen-it    # Vite+を使う場合 (pnpm or yarn使用時限定)
+```
+
+そのうえで、`vite.config.ts`に`presenit`をプラグインとして使用するよう記述します。
 
 ```ts
+// vite.config.ts
 import { defineConfig } from "vite";
 import presenit from "@ayaexptech/presen-it";
 
@@ -37,172 +61,279 @@ export default defineConfig({
 });
 ```
 
-3. 最初のデッキを`src/slides/intro/index.md`に作成します。
+#### `presenit()`のオプション
 
-```md
----
-title: Intro Deck
-description: Markdown slides built with Vite.
-theme: dark
+`presenit()`には以下のプロパティを持つオブジェクトをオプションとして与えることができます。
+
+- `includes: string[]` (既定値: `["src/**/index.md"]`)
+    - 変換対象となるMarkdownファイルにヒットするglobパターンの配列です
+- `excludes: string[]` (既定値: `[]`)
+    - 変換対象から除外するMarkdownファイルにヒットするglobパターンの配列です
+- `root: string` (既定値: `src`)
+    - デッキのビューワーのURLの基準ディレクトリを表す文字列です
+- `siteUrl?: string` (既定値: なし)
+    - 公開先のURLです。`og:image`, `og:url`を設定するためのもので、OGP設定が不要であれば設定しなくて良いです
+- `ogImage: boolean` (既定値: `true`)
+    - 本番ビルドで`og:image`を作成・設定する場合`true`を指定します
+
+> [!NOTE]
+>
+> - いずれも**Viteプロジェクトのルート**からの相対パスとして処理されます
+> - プラグイン設定側の`root`は、Vite設定側の`root`とは異なる設定です
+> - `includes`・`excludes`の記述にかかわらず、`node_modules`・`dist`・`.git`以下は常に除外されます
+> - `siteUrl`は、Vite設定の`base`が`/`始まりならオリジン、`./`なら出力ディレクトリ直下を基準とするパスとして扱われます
+>     - `base`がデプロイ先の完全なURLのときは、`siteUrl`の設定は不要です
+>     - たとえば`base`が`/my-talks/`、`siteUrl`が`https://example.com`のとき、`/slides/example/`の`og:image`は`https://example.com/my-talks/slides/example/ogp.png`と設定されます
+
+変換対象のMarkdownファイルのパスから、ビルド成果物におけるビューワーのパスへの変換規則は以下のとおりです。
+
+- 変換対象のMarkdownファイルの、プラグイン設定の`root`からの相対パスを用意します
+- そこから末尾の`.md`を取り除きます
+- 末尾が`index`ならそれも取り除きます
+- 末尾が`/`でないなら`/`を加えます
+
+たとえば、Vite設定の`base`が`"/"`、プラグイン設定の`root`が`"src"`のとき、以下のように変換されます。
+
+| Markdown                      | 閲覧URL            | ビルド先（既定では`dist/`内） |
+| ----------------------------- | ------------------ | ----------------------------- |
+| `src/slides/example/index.md` | `/slides/example/` | `slides/example/index.html`   |
+| `src/slides/team.md`          | `/slides/team/`    | `slides/team/index.html`      |
+| `src/index.md`                | `/`                | `index.html`                  |
+
+> [!TIP]
+>
+> - 対象Markdownファイルがプラグイン設定の`root`の外にある場合はエラーになります
+> - 同じURLになる変換対象Markdownファイルが複数ある場合もエラーになります
+>     - なお、URLの重複は大文字・小文字を区別せずに判定します
+> - 生成先と同じ場所に既存のHTMLファイル(`public/`含む)がある場合もエラーになります
+> - 上記を満たさない限り(別のURLになるように配置する限り)、通常のViteのHTMLページとデッキを同じプロジェクトに置くことができます
+
+### デッキ(スライド)を作る
+
+デッキは、先の`presenit()`のオプションで指定した場所にあるMarkdownファイルを編集することで作ります。
+
+#### デッキ全体の設定
+
+Frontmatter (先頭の`---`で囲んだYAML)で、デッキ全体の設定を行うことができます。
+以下は既定値です。
+
+```yaml
+title: ""
+description: ""
+theme: light
 hue: 210
----
-
-# Intro Deck
-
-Write slides in plain Markdown.
-
-<!-- presen-it! slide-break -->
-
-## Key points
-
-<!-- presen-it! reveal (at=1) -->
-
-- Reveal steps stay readable in raw Markdown.
-
-<!-- presen-it! reveal (at=2) -->
-
-- Diagrams, math, and tables render at build time.
-
-<!-- Keep speaker notes at the end of a slide. -->
+width: 1920
+height: 1080
+fontSize: 32
+fontFamily:
+    sans: [M PLUS 1, system-ui, sans-serif]
+    mono: [JetBrains Mono, ui-monospace, monospace]
+pageTransition:
+    type: fade
+    duration: 0.2
+animation:
+    duration: 0.3
+break: soft
+footer: ""
+rawHTML: false
 ```
 
-4. 開発サーバーを起動するか、静的HTMLをビルドします。
+- `title`: Viewer HTMLの`<title>`と`og:title`に用いられます (空なら`AXT Presen'it! — <route>`)
+    - デッキ自体に表示するタイトルは`# タイトル`のように本文に書いてください
+- `description`: 設定した場合のみ、`meta description`と`og:description`にその文字列が出力されます
+- `theme`: `light` or `dark`
+- `hue`: アクセントカラーの色相(oklch基準)で、mod 360で循環します
+- `width`, `height`: デッキの幅と高さ。単位はpxで、正の数を指定する必要があります
+- `fontSize`: フォントサイズ。単位はpxで、正の数を指定する必要があります
+- `fontFamily.sans`: 本文用のフォント
+- `fontFamily.mono`: コードブロック用のフォント
+- `pageTransition.type`: `fade` or `scroll` or `none`
+- `pageTransition.duration`: ページ切り替えの秒数。`0`で即時切り替え
+- `animation.duration`: Reveal(後述)のフェードの秒数。`0`で即時表示
+- `break`: `soft` or `hard`。段落内の単改行を改行として表示したい場合は`soft`を指定
+- `footer`: 全ページの左下に指定した文字列を挿入できます
+- `rawHTML`: Raw HTMLの記述をHTMLとして読ませたい場合は`true`を指定
 
-```sh
-vp dev
-vp build
-```
+> [!NOTE]
+> `fontFamily.sans`と同`mono`は、CSS `font-family`文字列か、フォント名の配列を受け取ります。
+> 名前付きフォントを指定した場合はGoogle Fontsからの取得を試みます。
+> `[system-ui, sans-serif]`や`[ui-monospace, monospace]`などの総称フォントを指定することもできます。
 
-デフォルト設定では、`src/slides/intro/index.md`は`/slides/intro/`で配信されます。
+> [!TIP]
+> ここに記載のない独自のキーは描画では用いられませんが、後述するデッキ一覧取得機能から参照することができます。
 
-## プラグインオプション（`PresenitOptions`）
+#### 改ページ・改カラム
 
-`presenit(options)`に任意の設定オブジェクトを渡せます。
+`<!-- presen-it! slide-break -->`をブロックの間に単独行で置くと改ページします。
 
-| オプション | 型         | デフォルト            | 説明                                                                                                                                           |
-| ---------- | ---------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `includes` | `string[]` | `["src/**/index.md"]` | Markdownデッキファイルを選択するglobパターン（Viteの`root`からの相対パス）。                                                                   |
-| `excludes` | `string[]` | `[]`                  | 除外するglobパターン。`node_modules`、`dist`、`.git`は常に除外されます。                                                                       |
-| `root`     | `string`   | `"src"`               | デッキのURLルートを導出するための基準ディレクトリ（Viteの`root`からの相対パス）。Vite自身の`root`とは別の設定です。                            |
-| `siteUrl`  | `string`   | —                     | 絶対パスの`og:url`および`og:image`タグを出力するための公開オリジン（`base: "./"`の場合は出力ルートのURL）。`base`が完全なURLの場合は不要です。 |
-| `ogImage`  | `boolean`  | `true`                | 本番ビルド時に`takumi-js`を使って各デッキ用の1200×630 OGPカードPNG（`<route>/ogp.png`）を生成するかどうか。                                    |
+> [!TIP]
+>
+> - 最初の改ページより前が自動的に1ページ目になります
+> - frontmatterの直後の`slide-break`による空ページの作成は行われません
+> - 各ページの最初のブロックが`## 見出し`なら、カラムの上に共通のページ見出しとして表示します
+>     - `# 見出し`や、本文の途中にある`## 見出し`は本文内に表示します
+> - 見出しや水平線`---`などによる改ページは行われません
+> - 本文の量に応じた自動改ページは行いません
+>     - 収まらないときはページを分けるか、文章量や`fontSize`を調整してください
 
-## フロントマターオプション
+`<!-- presen-it! column-break -->`をブロックの間に単独行で置くと、それ以降の本文を右隣のカラムに分けます。
 
-デッキのMarkdownファイル先頭にYAMLフロントマターを記述します。未知のキーはビューアーからは無視され、`PresenitDeck.frontmatter`にそのまま保持されます。
+> [!NOTE]
+>
+> - 最初の改カラムより前が自動的に最も左のカラムになります
+> - カラムは等幅で横に並び、空のカラムは取り除かれます
+> - 4カラム以上のページがある場合はビルド時に警告がでます
 
-| キー                      | 型                             | デフォルト                                   | 説明                                                                                          |
-| ------------------------- | ------------------------------ | -------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `title`                   | `string`                       | `""`                                         | デッキの`<title>`およびOGPタイトル。空の場合は`AyaExpTech Presen'it! — <route>`が使われます。 |
-| `description`             | `string`                       | `""`                                         | `<meta name="description">`、`og:description`、およびOGPカードのサブタイトルに使用されます。  |
-| `theme`                   | `"light" \| "dark"`            | `"light"`                                    | スライドおよびビューアーUIのベーステーマ。                                                    |
-| `hue`                     | `number`                       | `210`                                        | アクセントカラーの色相角度（度。360で剰余正規化されます）。                                   |
-| `width`                   | `number`                       | `1920`                                       | スライドキャンバスの論理幅（ピクセル、`> 0`）。                                               |
-| `height`                  | `number`                       | `1080`                                       | スライドキャンバスの論理高（ピクセル、`> 0`）。                                               |
-| `fontSize`                | `number`                       | `32`                                         | スライドの基本フォントサイズ（ピクセル、`> 0`）。                                             |
-| `fontFamily.sans`         | `string \| string[]`           | `'"M PLUS 1", system-ui, sans-serif'`        | スライドおよびOGPカード用のサンセリフ体フォントスタック。                                     |
-| `fontFamily.mono`         | `string \| string[]`           | `'"M PLUS 1 Code", ui-monospace, monospace'` | コード、カウンター、OGPカード用の等幅フォントスタック。                                       |
-| `pageTransition.type`     | `"none" \| "fade" \| "scroll"` | `"fade"`                                     | スライド切り替え時のトランジション種別。                                                      |
-| `pageTransition.duration` | `number`                       | `0.2`                                        | スライド切り替えトランジションの時間（秒、`>= 0`）。                                          |
-| `animation.duration`      | `number`                       | `0.3`                                        | 段階表示（フラグメント）のフェード時間（秒、`>= 0`）。                                        |
-| `rawHTML`                 | `boolean`                      | `false`                                      | Markdownスライド内での生HTMLを許可するかどうか。                                              |
-| `break`                   | `"soft" \| "hard"`             | `"soft"`                                     | `"soft"`は単一の改行を`<br>`に変換します。`"hard"`は標準のCommonMarkに従います。              |
-| `footer`                  | `string`                       | `""`                                         | すべてのスライドの左下に表示するフッターテキスト。                                            |
+`slide-break`・`column-break`には、配置のオプションを付けることができます。
 
-## ディレクティブとスピーカーノート
+- `center-x` (既定値: `false`)
+    - 水平方向の整列方法を指定します
+    - `false`で左揃え、`true`で中央揃えとなります
+- `center-y` (既定値: `true`)
+    - 垂直方向の整列方法を指定します
+    - `false`で上揃え、`true`で中央揃えとなります
 
-ディレクティブは標準のHTMLコメントとして記述するため、どの環境でも有効なMarkdownとして扱えます。フェンス付きコードブロック内のディレクティブはそのまま残ります。
+> [!NOTE]
+>
+> - `slide-break`に書いた指定はページ内全カラムに適用されます
+> - `column-break`に書いた指定は`slide-break`側の指定をそのカラムだけ上書きします
+> - 複数のオプションは`(center-x=true&center-y=false)`のように`&`で繋いで書きます
+>     - `=`や`&`の前後に空白を入れてはいけません
 
-| 構文                                | 用途                                                                                                                        |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `<!-- presen-it! slide-break -->`   | 新しいスライドを開始します。任意の`center-x`・`center-y`真偽値引数を指定できます。先頭に置くと1枚目のスライドを設定します。 |
-| `<!-- presen-it! column-break -->`  | 現在のスライドで新しいカラムを開始します（最大3カラム推奨、4カラム以上は警告）。`center-x`と`center-y`を指定できます。      |
-| `<!-- presen-it! reveal (at=1) -->` | 非負の段階表示ステップ（`at=N`）を割り当てます。変更されるまで後続のブロックやカラムに引き継がれます。                      |
-| `<!-- speaker note text -->`        | スライドの最後のカラム末尾にある非ディレクティブのHTMLコメントはスピーカーノートになります。                                |
+> [!TIP]
+> ページ先頭の`##`を共通見出しにせず本文側に入れたいときは、`slide-break`の直後に`column-break`を置いてから書けばよいです。
 
-真偽値や数値の引数は括弧内に`&`で連結して指定します。
+#### 段階表示 (Reveal)
+
+`reveal`ディレクティブを用いることで、同一ページ内で「次へ」を押すたびに要素を順に表示していくような挙動を設定することができます。
 
 ```md
-<!-- presen-it! slide-break (center-x=true&center-y=true) -->
+- 最初から見える項目<!-- presen-it! reveal (at=1) -->
+- 1回目で現れる項目<!-- presen-it! reveal (at=2) -->
+- 2回目で現れる項目
+
+この部分も2回目。<!-- presen-it! reveal (at=3) -->**ここからは3回目**。
+
+<!-- presen-it! reveal -->
+
+ここは最初から見える。
 ```
 
-本文や`column-break`より前にある先頭の`## 見出し`は、スライドヘッダーとして昇格されます。
+- `(at=N)`で「`N`回次へを押したときに表示される」よう指定できます
+    - `N`は非負整数を指定する必要があります
+    - `(at=N)`自体を省略した場合、`(at=0)`として扱われます
+- 指定は**後ろに続く内容**に適用され、次の`reveal`か改ページまで効果が持続します
+    - カラムをまたいでも指定の効果は持続します
 
-## 豊富なコンテンツ表現
+> [!TIP]
+>
+> - 番号を飛ばして指定した場合、「次へ」を押しても何も変化しないような挙動をとります
+> - 「前へ」を押した場合段階を戻ります
+>     - 前のページに戻るときは、戻った先のページの最終段階を表示します
+> - ページ一覧・PDFではすべての段階を表示した状態で描画されます
 
-- **シンタックスハイライト**: フェンス付きコードブロックはShikiでハイライトされ、デッキの`theme`に合わせて`github-light`/`github-dark`が適用されます。
-- **GitHubアラート**: `[!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]`、`[!CAUTION]`で始まる引用ブロックは、セマンティックな`<aside>`コールアウトとしてレンダリングされます。
-- **GFMテーブル**: 列整列付きテーブル（`:---`、`:---:`、`---:`）は配置を保持し、はみ出し時もレスポンシブに扱われます。
-- **KaTeX数式**: インラインの`$...$`とディスプレイの`$$...$$`はKaTeX`0.18.1`でレンダリングされます（数式を含むデッキにはCSSが自動インライン化され、印刷/PDF出力時は二重描画を防ぐためMathMLが非表示になります）。
-- **Mermaid v13**: フェンス付きの`mermaid`ブロックはビルド時に公式`mermaid` v13でレンダリングされ、スライドの`theme`と`hue`から導出した`base`テーマが適用されます。
-    - Mermaidのフロントマターを使うと、デフォルトの`dagre`ではなく`@mermaid-js/layout-elk`の`elk`など別のレイアウトエンジンへ切り替えられます。
-    - 図のラベル内のTeX数式（`$$...$$`）も`@mermaid-js/plugin-math`経由でサポートされています。
+> [!NOTE]
+>
+> - ブロックに対してRevealを適用したい場合は、指示の前後に空行を入れて単独行にしてください
+>     - 行頭のHTMLコメントと同じ行に本文を書くと、Markdownがその行をHTMLブロックとして扱い意図どおりに表示されません
+> - 不明なコマンドや不正なオプションがあった場合は、警告を出したうえでその指示全体を無視して続行します
+> - `rawHTML: true`を設定してHTML要素をおいたとき、直接置かれたHTML要素にはディレクティブによる段階表示が反映されないことに注意してください
+>     - 段階表示を行いたいHTML要素に`data-reveal-at`属性でステップ番号を指定すればよいです
+>     - 独自の`data-reveal-at`属性が最終ステップとなる場合はダミーの`reveal`ディレクティブを置いてください
 
-````md
-```mermaid
----
-config:
-  layout: elk
----
-flowchart LR
-  A["Input $$x$$"] --> B["Transform $$f(x)$$"]
-  B --> C[Output]
-```
-````
+#### 発表者ノート
 
-## 専用OGPカード（Chrome不要）
+各ページの末尾に通常のHTMLコメントを(独立したブロックとして)記述すると、それが発表者ノートとして扱われます。  
+ノートは発表者ビューにのみ表示され、聴衆向けの投影画面やPDFには表示されません。
 
-`ogImage`が`true`（デフォルト）の場合、本番ビルド時に[`takumi-js`](https://github.com/kane50613/takumi)を使って各デッキ専用の1200×630 PNGカードを生成します。Chrome、Chromium、Puppeteerへの依存はありません。
+> [!NOTE]
+>
+> - ページ内最後の絡むの末尾以外のコメントはノートとして扱われません
+> - ノートの内容自体は生成されるHTMLに含まれるため、公開するデッキの発表者ノートには公開できない内容を書かないよう注意してください
 
-- 配色のベースは各デッキの`theme`と`hue`から直接導出されます。
-- フォントはローカルに取得・キャッシュされ、タイトルや説明にCJK文字が含まれる場合は自動的に`Noto Sans JP`へフォールバックします。
-- オフライン環境かつキャッシュ済みフォントがない状態でCJKグリフが必要になった場合、ビルド全体を失敗させず警告をログ出力して該当画像のみスキップします。
+#### コード・数式・図
 
-## デッキ一覧（`virtual:presenit/decks`）
+一般的なMarkdown記法に加えて、以下の記法に対応しています。
 
-`virtual:presenit/decks`または型付きサブパスの`@ayaexptech/presen-it/decks`からデッキメタデータをインポートすると、独自の一覧ページを作成できます。
+- 表・取り消し線・タスクリスト
+    - GitHub Flavored Markdownの記法に対応しています
+    - チェックボックスは閲覧専用になります
+- コードブロック
+    - 言語名指定のあるコードブロックは[Shiki](https://shiki.style/languages)によってSyntax Highlightされます
+- 数式
+    - KaTeXを用いて描画されます
+    - `$`で囲むとインライン数式として描画できます(例: `$E = mc^2$`)
+    - `$$`で囲んだブロックは数式ブロックとして描画されます
+- Mermaid
+    - 言語名として`mermaid`を指定したコードブロックが図(SVG)に変換されて描画されます
+    - Mermaidのフロントマターを使うと、デフォルトの`dagre`ではなく`@mermaid-js/layout-elk`の`elk`など別のレイアウトエンジンへ切り替えられます
+    - 図のラベル内のTeX数式（`$$...$$`）も`@mermaid-js/plugin-math`経由でサポートされています
+- アラート(脚注)記法
+    - `> [!NOTE]`のようなGitHubと同様の記法が使えます
+    - 対応しているワードは`NOTE`・`TIP`・`IMPORTANT`・`WARNING`・`CAUTION`です
+- Raw HTML
+    - Frontmatterで`rawHTML: true`を指定することで、HTMLを埋め込むことができるようになります
+    - この指定がない場合、Raw HTMLはHTMLとして解釈されずに文字列としてそのまま表示します
+        - 各種Directiveと発表者ノートは`rawHTML: false`のままでも使えます
 
-```ts
-import { decks } from "@ayaexptech/presen-it/decks";
+#### 画像・リンク
 
-for (const deck of decks) {
-    console.log(deck.title, deck.url, deck.slideCount);
-}
-```
+画像やリンクの相対パスは、Markdownファイルの場所を基準に解決されます。
 
-各エントリは`PresenitDeck`を実装します。
+> [!TIP]
+> 画像を`slides/xxx/index.md`と同じディレクトリの`assets/`以下に置くなどすると、デッキを1つのディレクトリで管理することができます。
 
-- `url`: Viteの`base`を含むビューアーURL（末尾は`/`）
-- `route`: `base`を含まない一意のルートパス（例: `/slides/intro/`）
-- `source`: Viteの`root`からのMarkdownファイルの相対パス
-- `title`: 解決済みのビューアータイトル
-- `description`: フロントマターの説明文（未設定時は`""`）
-- `slideCount`: スライド枚数
-- `theme`: `"light" | "dark"`
-- `hue`: 正規化された色相（`0–359`）
-- `width`、`height`: スライドキャンバスのサイズ（ピクセル）
-- `frontmatter`: カスタムキーを含むJSON互換のYAMLマッピング生データ
+> [!NOTE]
+>
+> - 別のスライド変換対象Markdownファイルへの相対リンクは、そのデッキの閲覧URLに自動変換されます
+>     - `#N`をつけることでページ番号を指定することもできます
+>     - `#N`だけ書くと同じデッキのページ内リンクになります
+> - `public/`内の画像も、Viteの通常の規約どおりに参照できます
+>     - 存在しない相対画像を参照するとエラーになります
 
-## ビューアーのショートカットと発表者ビュー
+### サイトで公開する
 
-任意のデッキのURL末尾に`?presenter`を付けて開く（または`P`キーを押す）と、現在のスライド、次のスライド/ステップのプレビュー、スピーカーノート、経過タイマーを備えた同期型の発表者ビューが開きます。両タブは`BroadcastChannel`経由で同期します。
+普通にViteビルドすればよいです。  
+Vite+を適切に使っている場合は`vp dev`, `vp build`を使うことができます。
 
-| キー                                       | 操作                                             |
-| ------------------------------------------ | ------------------------------------------------ |
-| `ArrowRight`、`Space`、`Enter`、`PageDown` | 次の段階表示ステップまたはスライドへ進む         |
-| `ArrowLeft`、`PageUp`                      | 前の段階表示ステップまたはスライドへ戻る         |
-| `Home` / `End`                             | 先頭または末尾のスライドへ移動                   |
-| `O`                                        | スライド一覧グリッドの表示切り替え               |
-| `P`                                        | 発表者ビュー（`?presenter`）を開く               |
-| `F`                                        | フルスクリーン表示の切り替え                     |
-| `L`                                        | レーザーポインターの切り替え                     |
-| `B`、`.`                                   | ブラックアウト画面の切り替え                     |
-| `T`                                        | タイマーの一時停止/再開（発表者ビュー）          |
-| `R`                                        | タイマーのリセット（発表者ビュー）               |
-| `Esc`                                      | アクティブなダイアログ、ブラックアウト、枠を解除 |
+> [!NOTE]
+> サブディレクトリで公開する場合は、Viteの`base`を設定します。  
+> たとえば次の設定では、デッキのURLは`/my-talks/slides/example/`になります。
+>
+> ```ts
+> export default defineConfig({
+>     base: "/my-talks/",
+>     plugins: [presenit()],
+> });
+> ```
 
-設定したアスペクト比でPDFとして書き出すには、ブラウザの印刷ダイアログ（またはツールバーの**Save as PDF**操作）を使用してください。
+> [!TIP]
+>
+> - `base: "./"`による相対パスでのビルドにも対応しています
+> - 通常の`index.html`がある場合はスライドと一緒にビルドされます
+>     - たとえば、デッキの一覧ページを作ることができます
+> - Presen'it!はクライアント向けのHTMLビルド用で、ViteのライブラリモードとSSRビルドには対応していません
 
-## ライセンス
+### 発表する
 
-Copyright (c) 2026- Ayasaka-Koto (AyaExpTech). [MIT License](LICENSE)のもとで公開されています。
+Viewerページを開けば直感的に操作できると思うので詳しい説明は省きます。  
+操作メニューはページ中央下部にマウスオーバーすることで表示されます。スマホなどではスライドをタップすれば表示されます。
+
+> [!TIP]
+>
+> - ページ送りは`→`, `Space`, `Enter`, `PageDown`で、戻しは`←`, `PageUp`で行うことができます
+>     - ほとんどのプレゼンリモコンのページ送り・戻しボタンはこれらのいずれかのキーを送信するはずです
+
+> [!NOTE]
+>
+> - 投影画面と発表者ビューのページ・Reveal・ブラックアウト・レーザーを同期する機能があります
+>     - ただし、同期は同じブラウザ・同じオリジンで同じデッキを開いた場合に限ります
+
+### PDFとして保存する
+
+1. 操作バーのメニューから「**Save as PDF**」を選びます。
+2. ブラウザの印刷画面で、送信先に「PDFに保存」を選びます。
+3. 余白なし・倍率100%・ヘッダーとフッターなしを指定し、必要に応じて背景の印刷を有効にして保存します。
+
+> [!NOTE]
+> PDFはブラウザの印刷機能で保存します。`vite build`でPDFが自動生成されるわけではありません。
