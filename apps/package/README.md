@@ -337,3 +337,40 @@ Viewerページを開けば直感的に操作できると思うので詳しい�
 
 > [!NOTE]
 > PDFはブラウザの印刷機能で保存します。`vite build`でPDFが自動生成されるわけではありません。
+
+### デッキ一覧を取得する
+
+一覧ページの制作などのために、Presen'it!を設定したViteプロジェクト内で、次のモジュールが使用できます。
+
+```ts
+import { decks, type PresenitDeck } from "@ayaexptech/presen-it/decks";
+
+for (const deck of decks) {
+    console.log(deck.title, deck.url, deck.slideCount);
+}
+```
+
+`decks`は以下のプロパティを持つオブジェクトの配列です。
+
+| プロパティ         | 型                                  | 内容                                                                |
+| ------------------ | ----------------------------------- | ------------------------------------------------------------------- |
+| `url`              | `string`                            | Viteの`base`を含む閲覧URL。末尾は`/`                                |
+| `route`            | `string`                            | `base`を除いたURL（例：`/slides/example/`）。一意なキーとして使える |
+| `source`           | `string`                            | ViteのプロジェクトルートからのMarkdownの相対パス                    |
+| `title`            | `string`                            | Viewerの`<title>`と同じ値。未設定時の代替タイトルも反映             |
+| `description`      | `string`                            | frontmatterの`description`。未設定なら空文字列                      |
+| `slideCount`       | `number`                            | デッキのページ数                                                    |
+| `theme`            | `"light" \| "dark"`                 | テーマ                                                              |
+| `hue`              | `number`                            | 色相（0以上360未満に正規化済）                                      |
+| `width` / `height` | `number`                            | スライドの幅・高さ（px）                                            |
+| `frontmatter`      | `Readonly<Record<string, unknown>>` | 独自キーを含む、記述されたfrontmatter（JSON互換値）                 |
+
+> [!NOTE]
+>
+> - `decks`の並び順はMarkdownのパス順です
+>     - 必要なら利用側でソートしてください
+> - 全デッキの`frontmatter`が利用側のJavaScriptに含まれる形で公開されることに注意してください
+> - このモジュールはプラグインが生成します
+>     - プラグインを使わない環境で直接実行するとエラーになります
+> - 同じ内容を`virtual:presenit/decks`から取得することもできます
+>     - 型定義が必要な場合は、パッケージの`@ayaexptech/presen-it/decks`を使ってください
