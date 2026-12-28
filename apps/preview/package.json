@@ -1,0 +1,16 @@
+{
+    "name": "@ayaexptech/presen-it-preview",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vp dev",
+        "build": "vp build",
+        "preview": "vp preview"
+    },
+    "dependencies": {
+        "@ayaexptech/presen-it": "workspace:*"
+    },
+    "devDependencies": {
+        "vite-plus": "1.12.0"
+    }
+}

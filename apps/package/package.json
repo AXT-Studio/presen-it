@@ -1,0 +1,81 @@
+{
+    "name": "@ayaexptech/presen-it",
+    "version": "0.0.0",
+    "description": "A Vite plugin for Markdown presentations, presenter view, and browser PDF export.",
+    "keywords": [
+        "markdown",
+        "marp",
+        "pdf",
+        "presenit",
+        "presentation",
+        "slides",
+        "slidev"
+    ],
+    "homepage": "https://github.com/AXT-Studio/presen-it#readme",
+    "bugs": {
+        "url": "https://github.com/AXT-Studio/presen-it/issues"
+    },
+    "license": "MIT",
+    "author": "AyaExpTech (@AyaExpTech)",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/AXT-Studio/presen-it.git"
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE"
+    ],
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./dist/mod.d.ts",
+            "import": "./dist/mod.js"
+        },
+        "./decks": {
+            "types": "./dist/decks.d.ts",
+            "import": "./dist/decks.js"
+        }
+    },
+    "scripts": {
+        "build:viewer": "node scripts/build-viewer.ts",
+        "build": "node scripts/build-viewer.ts && vp pack",
+        "pack": "vp pack",
+        "test": "vp test run",
+        "check:jsr": "vp dlx jsr@0.16.1 publish --dry-run --allow-dirty"
+    },
+    "dependencies": {
+        "@mermaid-js/layout-elk": "13.0.0",
+        "@mermaid-js/plugin-math": "13.0.0",
+        "hast-util-to-html": "^9.0.5",
+        "katex": "0.18.1",
+        "mdast-util-to-hast": "^13.2.1",
+        "mdast-util-to-string": "^4.0.0",
+        "mermaid": "13.0.0",
+        "parse5": "^8.0.0",
+        "remark-breaks": "^4.0.0",
+        "remark-gfm": "^4.0.1",
+        "remark-math": "^6.0.0",
+        "remark-parse": "^11.0.0",
+        "shiki": "^4.3.1",
+        "takumi-js": "2.24.1",
+        "tinyglobby": "^0.2.15",
+        "unified": "^11.0.5",
+        "unist-util-visit": "^5.1.0",
+        "yaml": "^2.9.0"
+    },
+    "devDependencies": {
+        "@types/hast": "^3.0.5",
+        "@types/katex": "^0.16.8",
+        "@types/mdast": "^4.0.4",
+        "@types/node": "^26.6.12",
+        "@types/unist": "^3.0.3",
+        "vite-plus": "1.12.0"
+    },
+    "peerDependencies": {
+        "vite": "^8.0.0"
+    },
+    "engines": {
+        "node": ">=22.18.0"
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "name": "@ayaexptech/presen-it-website",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vp dev",
+        "build": "vp build",
+        "preview": "vp preview"
+    },
+    "dependencies": {
+        "@ayaexptech/presen-it": "workspace:*",
+        "@preact/signals": "^2.12.0",
+        "preact": "^11.3.0"
+    },
+    "devDependencies": {
+        "shiki": "^4.8.2",
+        "vite-plus": "1.12.0"
+    }
+}

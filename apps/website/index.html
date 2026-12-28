@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="light dark" />
+        <script>
+            try {
+                document.querySelector('meta[name="color-scheme"]').content =
+                    localStorage.getItem("color-scheme") ?? "light dark";
+            } catch {
+                // Storage blocked; keep defaults.
+            }
+            try {
+                const lang = localStorage.getItem("presenit-website-lang");
+                if (lang === "ja" || lang === "en") {
+                    document.documentElement.lang = lang;
+                } else if (navigator.language.toLowerCase().startsWith("ja")) {
+                    document.documentElement.lang = "ja";
+                }
+            } catch {
+                if (navigator.language.toLowerCase().startsWith("ja")) {
+                    document.documentElement.lang = "ja";
+                }
+            }
+        </script>
+        <title>AyaExpTech Presen'it! — Just write Markdown. Your slides are ready.</title>
+        <meta
+            name="description"
+            content="Build slides with Markdown and Vite. Diagrams and math included."
+        />
+        <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+        <link rel="canonical" href="https://axt-studio.github.io/presen-it/" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="AyaExpTech Presen'it!" />
+        <meta property="og:url" content="https://axt-studio.github.io/presen-it/" />
+        <meta
+            property="og:title"
+            content="AyaExpTech Presen'it! — Just write Markdown. Your slides are ready."
+        />
+        <meta
+            property="og:description"
+            content="Build slides with Markdown and Vite. Diagrams and math included."
+        />
+        <meta property="og:image" content="https://axt-studio.github.io/presen-it/ogp.png" />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="AyaExpTech Presen'it! — Just write Markdown. Your slides are ready."
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content="https://axt-studio.github.io/presen-it/ogp.png" />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;500;600&family=M+PLUS+1:wght@400;500;600;700&family=Ubuntu:wght@400;500;700&display=swap"
+        />
+        <link rel="stylesheet" href="./src/styles.css" />
+        <script type="module" src="./src/main.tsx"></script>
+    </head>
+    <body>
+        <div id="app"></div>
+    </body>
+</html>

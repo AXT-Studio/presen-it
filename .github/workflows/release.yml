@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag name (e.g. v3.0.0). Omit to use apps/package/jsr.json version."
+        required: false
+        type: string
+      dry_run:
+        description: "Run jsr publish with --dry-run"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  publish-jsr:
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/publish-jsr.yml
+    with:
+      version: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag_name }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+
+  deploy-pages:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml

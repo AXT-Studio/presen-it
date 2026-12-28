@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="light dark" />
+        <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+        <title>Presen'it! Preview</title>
+        <link rel="stylesheet" href="./src/styles.css" />
+        <script>
+            try {
+                const stored = localStorage.getItem("presenit-preview-theme");
+                if (stored === "light" || stored === "dark") {
+                    document.documentElement.dataset.theme = stored;
+                }
+            } catch {
+                // Ignore storage errors in restricted contexts.
+            }
+        </script>
+    </head>
+    <body>
+        <div class="shell">
+            <header class="topbar">
+                <div class="topbar-inner">
+                    <div class="brand">
+                        <img src="./favicon.svg" width="22" height="22" alt="" class="brand-logo" />
+                        <h1>Presen'it!</h1>
+                        <span id="deck-count" class="count-badge" aria-live="polite">0 decks</span>
+                    </div>
+
+                    <div class="controls" role="toolbar" aria-label="Deck view controls">
+                        <div class="segmented" role="group" aria-label="Layout view">
+                            <button
+                                id="view-grid"
+                                class="seg-btn"
+                                type="button"
+                                aria-pressed="true"
+                            >
+                                Grid
+                            </button>
+                            <button
+                                id="view-list"
+                                class="seg-btn"
+                                type="button"
+                                aria-pressed="false"
+                            >
+                                List
+                            </button>
+                        </div>
+
+                        <span class="divider" role="separator" aria-orientation="vertical"></span>
+
+                        <button
+                            id="theme-toggle"
+                            class="icon-btn"
+                            type="button"
+                            aria-label="Toggle color theme"
+                            title="Toggle color theme"
+                        >
+                            <span id="theme-icon" aria-hidden="true"></span>
+                            <span id="theme-label">Theme</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main">
+                <section class="intro" aria-labelledby="decks-heading">
+                    <div class="intro-inner">
+                        <h2 id="decks-heading">Preview decks</h2>
+                        <p class="intro-copy">
+                            Open any deck in the slide viewer or launch the presenter console with
+                            speaker notes and a timer.
+                        </p>
+                    </div>
+                </section>
+
+                <section id="deck-region" class="deck-section" aria-label="Available decks">
+                    <noscript>
+                        <p class="empty-state">Enable JavaScript to load the deck index.</p>
+                    </noscript>
+                </section>
+            </main>
+
+            <footer class="footer">
+                <div class="footer-inner">
+                    <span>AyaExpTech Presen'it!</span>
+                </div>
+            </footer>
+        </div>
+
+        <script type="module" src="./src/main.ts"></script>
+    </body>
+</html>
