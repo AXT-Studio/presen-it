@@ -127,7 +127,7 @@ height: 1080
 fontSize: 32
 fontFamily:
     sans: [M PLUS 1, system-ui, sans-serif]
-    mono: [JetBrains Mono, ui-monospace, monospace]
+    mono: [M PLUS 1 Code, ui-monospace, monospace]
 pageTransition:
     type: fade
     duration: 0.2
@@ -138,7 +138,7 @@ footer: ""
 rawHTML: false
 ```
 
-- `title`: Viewer HTMLの`<title>`と`og:title`に用いられます (空なら`AXT Presen'it! — <route>`)
+- `title`: Viewer HTMLの`<title>`と`og:title`に用いられます (空なら`AyaExpTech Presen'it! — <route>`)
     - デッキ自体に表示するタイトルは`# タイトル`のように本文に書いてください
 - `description`: 設定した場合のみ、`meta description`と`og:description`にその文字列が出力されます
 - `theme`: `light` or `dark`
@@ -238,8 +238,8 @@ rawHTML: false
 >     - 行頭のHTMLコメントと同じ行に本文を書くと、Markdownがその行をHTMLブロックとして扱い意図どおりに表示されません
 > - 不明なコマンドや不正なオプションがあった場合は、警告を出したうえでその指示全体を無視して続行します
 > - `rawHTML: true`を設定してHTML要素をおいたとき、直接置かれたHTML要素にはディレクティブによる段階表示が反映されないことに注意してください
->     - 段階表示を行いたいHTML要素に`data-reveal-at`属性でステップ番号を指定すればよいです
->     - 独自の`data-reveal-at`属性が最終ステップとなる場合はダミーの`reveal`ディレクティブを置いてください
+>     - 段階表示を行いたいHTML要素に`data-presenit-at`属性でステップ番号を指定すればよいです
+>     - 独自の`data-presenit-at`属性が最終ステップとなる場合はダミーの`reveal`ディレクティブを置いてください
 
 #### 発表者ノート
 
@@ -248,7 +248,7 @@ rawHTML: false
 
 > [!NOTE]
 >
-> - ページ内最後の絡むの末尾以外のコメントはノートとして扱われません
+> - ページ内最後のカラムの末尾以外のコメントはノートとして扱われません
 > - ノートの内容自体は生成されるHTMLに含まれるため、公開するデッキの発表者ノートには公開できない内容を書かないよう注意してください
 
 #### コード・数式・図
@@ -331,7 +331,7 @@ Viewerページを開けば直感的に操作できると思うので詳しい�
 
 ### PDFとして保存する
 
-1. 操作バーのメニューから「**Save as PDF**」を選びます。
+1. 操作バーのメニューから「**Print or save PDF**」を選びます。
 2. ブラウザの印刷画面で、送信先に「PDFに保存」を選びます。
 3. 余白なし・倍率100%・ヘッダーとフッターなしを指定し、必要に応じて背景の印刷を有効にして保存します。
 
