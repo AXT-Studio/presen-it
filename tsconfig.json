@@ -17,13 +17,7 @@
         "esModuleInterop": true,
         "forceConsistentCasingInFileNames": true,
         "erasableSyntaxOnly": true,
-        "jsx": "preserve",
-        "types": ["node"],
-        // Lets examples import the package by name, as applications do.
-        "paths": {
-            "@ayaexptech/presen-it": ["./mod.ts"],
-            "@ayaexptech/presen-it/decks": ["./decks.ts"]
-        }
+        "types": ["node"]
     },
-    "include": ["mod.ts", "decks.ts", "src", "tests", "vitest.config.ts", "examples/**/*.ts"]
+    "exclude": ["**/node_modules", "**/dist", "**/coverage"]
 }

@@ -1,0 +1,12 @@
+{
+    "name": "@ayaexptech/presen-it",
+    "version": "0.0.0",
+    "exports": {
+        ".": "./mod.ts",
+        "./decks": "./decks.ts"
+    },
+    "publish": {
+        "include": ["mod.ts", "decks.ts", "src/**/*.ts", "README.md", "LICENSE"],
+        "exclude": ["src/client/**", "scripts/**", "tests/**", "dist/**"]
+    }
+}

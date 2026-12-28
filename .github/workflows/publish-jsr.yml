@@ -1,0 +1,119 @@
+name: Publish to JSR
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "Version or tag name to publish (e.g. v3.0.0 or 3.0.0). Omit to use apps/package/jsr.json version."
+        required: false
+        type: string
+      dry_run:
+        description: "Run jsr publish with --dry-run"
+        required: false
+        default: false
+        type: boolean
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version or tag name to publish (e.g. v3.0.0 or 3.0.0). Omit to use apps/package/jsr.json version."
+        required: false
+        type: string
+      dry_run:
+        description: "Run jsr publish with --dry-run"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version: "24"
+          cache: true
+
+      - name: Install dependencies
+        run: vp install
+
+      - name: Build package
+        run: vp -C apps/package run build
+
+      - name: Check repository
+        run: vp check
+
+      - name: Run tests
+        run: vp test run
+
+      - name: Validate semver and sync apps/package/jsr.json
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          vp node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const jsrPath = "apps/package/jsr.json";
+          const semverRegex =
+            /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(\+([0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*))?$/;
+
+          const source = fs.readFileSync(jsrPath, "utf8");
+          const rawInput = (process.env.INPUT_VERSION ?? "").trim();
+
+          let semver;
+          if (rawInput.length > 0) {
+            semver = rawInput.replace(/^v/, "");
+          } else {
+            const parsed = JSON.parse(source);
+            semver = String(parsed.version ?? "").trim();
+          }
+
+          if (!semverRegex.test(semver)) {
+            console.error(`Invalid semver version: "${semver}"`);
+            console.error("Examples of valid values: 3.0.0, 3.0.0-alpha.1, 3.0.0+build.1");
+            process.exit(1);
+          }
+
+          if (rawInput.length > 0) {
+            const pattern = /"version"\s*:\s*"[^"]+"/;
+            if (!pattern.test(source)) {
+              console.error(`Could not find "version" field in ${jsrPath}`);
+              process.exit(1);
+            }
+            const updated = source.replace(pattern, `"version": "${semver}"`);
+            fs.writeFileSync(jsrPath, updated, "utf8");
+            console.log(`Updated ${jsrPath} version to ${semver}`);
+          } else {
+            console.log(`Using existing ${jsrPath} version: ${semver}`);
+          }
+
+          const envPath = process.env.GITHUB_ENV;
+          if (envPath) fs.appendFileSync(envPath, `SEMVER=${semver}\n`, "utf8");
+          const outPath = process.env.GITHUB_OUTPUT;
+          if (outPath) fs.appendFileSync(outPath, `semver=${semver}\n`, "utf8");
+          NODE
+
+      - name: Publish package to JSR
+        if: ${{ inputs.dry_run != true }}
+        working-directory: apps/package
+        run: vp dlx jsr@0.16.1 publish --allow-dirty
+
+      - name: Publish package to JSR (dry-run)
+        if: ${{ inputs.dry_run == true }}
+        working-directory: apps/package
+        run: vp dlx jsr@0.16.1 publish --allow-dirty --dry-run
